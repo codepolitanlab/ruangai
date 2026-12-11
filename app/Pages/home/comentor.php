@@ -1,110 +1,100 @@
-<div class="appContent pt-2 pb-4" style="min-height:90vh">
+<div class="appContent py-4 rd-dashboard" style="min-height:90vh">
 
-    <!-- Header -->
-    <div class="p-4 px-3 mb-3 bg-white rounded-4 position-relative" style="min-height:110px">
-        <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 99; position: absolute !important; top: 30px;">
-            <div class="avatar">
-                <img :src="data?.user?.avatar && data?.user?.avatar != '' ? data?.user?.avatar : `https://ui-avatars.com/api/?name=${data?.name ?? 'El'}&background=79B2CD&color=FFF`" alt="avatar" class="imaged w48 rounded-circle">
-            </div>
-            <div>
-                <h4 class="mb-0 text-muted fw-normal">Selamat Belajar,</h4>
-                <h5 class="mb-0" x-text="data?.name"></h5>
-            </div>
+    <!-- ===== Hero sambutan ===== -->
+    <section class="rd-hero">
+        <img
+            class="rd-hero-avatar"
+            :src="data?.user?.avatar && data?.user?.avatar != '' ? data?.user?.avatar : `https://ui-avatars.com/api/?name=${data?.name ?? 'El'}&background=1A2840&color=FFF`"
+            alt="avatar">
+        <div>
+            <p class="rd-hero-greet">Selamat Belajar,</p>
+            <h2 class="rd-hero-name" x-text="data?.name"></h2>
         </div>
-        <img src="https://ik.imagekit.io/56xwze9cy/ruangai/Redesign/Group%206633.png" class="position-absolute bottom-0 end-0 w-25" alt="">
-        <!-- <div
-            class="d-flex justify-content-between align-items-start position-absolute px-3"
-            style="top: 10px; left: 0; right: 0;">
-            <img src="https://ik.imagekit.io/56xwze9cy/ruangai/Group%208476.png" width="35%" alt="">
-        </div> -->
+    </section>
 
-    </div>
-
-    <!-- Pengumuman -->
-    
-
-    <!-- Tutorial -->
-    <div class="p-3 mb-3 rounded-4 bg-primary d-flex flex-column flex-md-row gap-2 justify-content-between align-items-center">
-        <span class="text-white">Tutorial Belajar dan misi Beasiswa Ruang AI</span>
-        <button @click="setVideoTutorial(videoTutorial)" type="button" class="btn bg-white rounded-pill" data-bs-toggle="modal" data-bs-target="#modalTutorial">Lihat Tutorial <i class="bi bi-camera-video ms-2"></i></button>
-    </div>
-
-    <div x-show="!meta.isValidEmail" class="rounded-20 p-3 py-4 bg-white my-4">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <h5 class="m-0">Kamu belum melakukan verifikasi email nih, silahkan lakukan verifikasi email terlebih dahulu.</h5>
-                <button x-show="!meta.loading" type="button" x-on:click="showPopupVerification()" class="btn btn-primary rounded-pill px-4 my-3 fw-bold">Verifikasi Email Sekarang</button>
-                <button x-show="meta.loading" type="button" disabled class="btn btn-primary rounded-pill px-4 my-3 fw-bold">
-                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                    Sedang mengirim OTP...
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Show Expire Alert -->
+    <!-- ===== Show Expire Alert ===== -->
     <template x-if="data.is_expire">
-        <div class="card bg-secondary rounded-4 mb-3 shadow-none">
-            <div class="card-body d-flex gap-3">
-                <i class="bi bi-stopwatch-fill text-white display-3"></i>
-                <div>
-                    <h4 class="text-white">Program Belajar Chapter 4 Sudah Ditutup</h4>
-                    <p class="mb-3 text-white">Pendaftaran untuk Chapter 4 telah ditutup. Nantikan informasi untuk chapter berikutnya.</p>
+        <section class="rd-verify">
+            <div class="d-flex gap-3 align-items-start w-100">
+                <div class="rd-verify-icon"><i class="bi bi-stopwatch-fill"></i></div>
+                <div style="min-width:0">
+                    <h5 class="m-0">Program Belajar Chapter 4 Sudah Ditutup</h5>
+                    <p class="mb-0">Pendaftaran untuk Chapter 4 telah ditutup. Nantikan informasi untuk chapter berikutnya.</p>
                 </div>
             </div>
-        </div>
+        </section>
     </template>
 
-    <!-- Card Kelas -->
-    <div class="mb-3">
-        <div class="bg-white p-4 rounded-4 g-3 mb-4">
-            <h5 class="fw-semibold">CO-Mentor</h5>
-            <div class="row">
-
-                <div class="col-md-6 mb-3">
-                    <a href="/comentor">
-                        <div class="class-card h-100 p-3 d-flex flex-column justify-content-between position-relative" style="min-height: 220px;">
-                            <div class="me-3 bg-white text-dark rounded p-2 d-flex align-items-center  justify-content-center" style="width: 50px;height: 50px">
-                                <img src="<?= base_url('mobilekit/assets/img/ruangai/module.svg') ?>" width="20" alt="">
-                            </div>
-                            <div class="d-flex align-items-end gap-2 mt-5 mb-2 text-dark">
-                                <h4 class="mb-1"><i class="bi bi-people-fill"></i> Lihat Mentee Kamu</h4>
-                            </div>
-                            <a href="/comentor" class="btn btn-primary hover rounded-pill p-1">Lihat Daftar Mentee</a>
-                            <img src="https://ik.imagekit.io/56xwze9cy/jagoansiber/Vector%20(1).png" class="position-absolute end-0" style="top: 12px;opacity: .1;" width="70" alt="">
-                        </div>
-                    </a>
-                </div>
-
-                <!-- Lanjutkan Belajar -->
-                <div class="col-md-6">
-                    <div class="card text-white bg-primary position-relative" style="min-height: 200px; border-radius: 18px; overflow: hidden; z-index: 1">
-                        <img src="https://ik.imagekit.io/56xwze9cy/ruangai/card%20class.png" class="w-100 position-relative" alt="Kelas AI" style="z-index: 1">
-                        <div class="p-3 d-flex flex-column justify-content-end position-relative" style="background: linear-gradient(to top, #79B2CD 50%, rgba(255, 255, 255, 0));height: 100%;margin-top: -50px;z-index: 1000">
-                            <h5
-                                class="card-title text-white mb-1 mt-3"
-                                style="font-size: 1.1rem; font-weight: 500;"
-                                x-text="data?.last_course.title"></h5>
-                            <div class="d-flex align-items-center mb-2">
-                                <i class="bi bi-play-fill fs-3 me-2"></i>
-                                <div class="progress flex-grow-1 me-2" style="height: 5px;">
-                                    <div class="progress-bar bg-warning" role="progressbar" :style="`width: ${Math.round(data?.last_course.lesson_completed/data?.last_course.total_lessons*100)}%`"></div>
-                                </div>
-                                <span x-text="Math.round(data?.last_course.lesson_completed/data?.last_course.total_lessons*100)"></span>%
-                            </div>
-                            <a x-show="Math.round(data?.last_course.lesson_completed/data?.last_course.total_lessons*100) < 100 || data?.total_live_session == 0" :href="`/courses/intro/${data?.last_course.id}/${data?.last_course?.slug}/lessons`" class="btn bg-white rounded-pill p-1 text-secondary hover">Mulai Belajar</a>
-                            <a x-show="Math.round(data?.last_course.lesson_completed/data?.last_course.total_lessons*100) >= 100 && data?.total_live_session > 0" :href="`/courses/intro/${data?.last_course.id}/${data?.last_course?.slug}`" class="btn bg-white rounded-pill p-1 text-success hover">Klaim Sertifikat</a>
-                        </div>
+    <!-- ===== Menu Mentor / Co-Mentor ===== -->
+    <section class="rd-section-card">
+        <h3 class="rd-section-title" x-text="data?.is_mentor ? 'Mentor' : 'CO-Mentor'"></h3>
+        <div class="rd-course-grid">
+            <a class="rd-course rd-course-2 rd-course-wide"
+               :href="data?.is_mentor ? '/mentor' : '/comentor'"
+               @click.prevent="$router.navigate(data?.is_mentor ? '/mentor' : '/comentor')">
+                <div class="rd-course-star"><i class="bi bi-people-fill"></i></div>
+                <div class="rd-course-body">
+                    <div class="rd-course-badges">
+                        <span class="rd-badge rd-badge-solid"><i class="bi bi-people"></i> <span x-text="data?.is_mentor ? 'Mentor' : 'CO-Mentor'"></span></span>
+                    </div>
+                    <h4 class="rd-course-title">Lihat Mentee Kamu</h4>
+                    <div class="rd-course-meta">
+                        <i class="bi bi-arrow-right"></i>
+                        <span>Lihat Daftar Mentee</span>
                     </div>
                 </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ===== Lanjutkan belajar ===== -->
+    <a class="rd-resume" x-cloak x-show="data?.last_course?.id"
+       :href="`/courses/intro/${data?.last_course?.id}/${data?.last_course?.slug}/lessons`"
+       @click.prevent="data?.last_course?.id && $router.navigate(`/courses/intro/${data.last_course.id}/${data.last_course.slug}/lessons`)">
+        <div class="rd-resume-thumb">
+            <i class="bi bi-play-circle-fill"></i>
+        </div>
+        <div class="rd-resume-body">
+            <div class="rd-resume-label">Terakhir Dipelajari</div>
+            <div class="rd-resume-cta"><i class="bi bi-play-fill"></i> Lanjutkan Belajar</div>
+            <div class="rd-resume-title" x-text="data?.last_course?.title"></div>
+            <div class="rd-resume-progress">
+                <div class="rd-resume-progress-fill" :style="`width:${data?.last_course?.total_lessons ? Math.round((data?.last_course?.lesson_completed || 0) / data.last_course.total_lessons * 100) : 0}%`"></div>
+            </div>
+            <div class="rd-resume-percent" x-text="(data?.last_course?.total_lessons ? Math.round((data?.last_course?.lesson_completed || 0) / data.last_course.total_lessons * 100) : 0) + '% selesai'"></div>
+        </div>
+    </a>
+
+    <!-- ===== Tutorial ===== -->
+    <section class="rd-verify d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+        <span>Tutorial Belajar dan misi Beasiswa Ruang AI</span>
+        <button @click="setVideoTutorial(videoTutorial)" type="button" class="rd-btn rd-btn-primary" data-bs-toggle="modal" data-bs-target="#modalTutorial">
+            Lihat Tutorial <i class="bi bi-camera-video ms-2"></i>
+        </button>
+    </section>
+
+    <!-- ===== Verifikasi email ===== -->
+    <section x-show="!meta.isValidEmail" class="rd-verify my-1">
+        <div class="d-flex gap-3 align-items-start w-100">
+            <div class="rd-verify-icon"><i class="bi bi-envelope-exclamation"></i></div>
+            <div style="min-width:0">
+                <h5 class="m-0">Kamu belum memverifikasi email nih!</h5>
+                <p class="mb-0">Segera lakukan verifikasi email agar semua fitur bisa diakses.</p>
             </div>
         </div>
+        <button x-show="!meta.loading" type="button" x-on:click="showPopupVerification()" class="rd-btn rd-btn-primary my-3">Verifikasi Email Sekarang</button>
+        <button x-show="meta.loading" type="button" disabled class="rd-btn rd-btn-primary my-3">
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Sedang mengirim OTP...
+        </button>
+    </section>
 
-        <!-- Join Grup -->
-        <div class="p-3 mb-3 rounded-4 bg-white d-flex flex-column flex-md-row gap-2 justify-content-between align-items-center">
-            <span>Belum gabung Komunitas RuangAI?</span>
-            <a href="https://t.me/codepolitan/102492" target="_blank" class="btn btn-primary rounded-pill"><i class="bi bi-telegram"></i> Gabung Grup</a>
-        </div>
+    <!-- ===== Join Grup ===== -->
+    <section class="rd-voucher">
+        <p class="rd-voucher-text">Belum gabung Komunitas RuangAI?</p>
+        <a href="https://t.me/codepolitan/102492" target="_blank" class="rd-btn rd-btn-primary">
+            <i class="bi bi-telegram"></i> Gabung Grup
+        </a>
+    </section>
 
-    </div>
 </div>

@@ -143,6 +143,9 @@ class Router
         '/comentor' => [
             'handler' => '[isLoggedIn]',
         ],
+        '/mentor' => [
+            'handler' => '[isLoggedIn]',
+        ],
         '/reset_password' => [],
         '/reset_password/change/:token' => [],
         '/courses/reward/howto' => [],

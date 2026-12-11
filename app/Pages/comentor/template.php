@@ -1,9 +1,9 @@
 <div
-	class="header-mobile-only"
+	class="header-mobile-only rd-page"
 	id="comentor"
 	x-data="$heroic({
     title: `<?= $page_title ?>`,
-    url: `/comentor/data/`,
+    url: `<?= $data_url ?? '/comentor/data/' ?>`,
     meta: {
         expandDesc: false,
         graduate: false,
@@ -13,310 +13,447 @@
         videoTutorial: null
     }})">
 
-	<?= $this->include('_appHeader'); ?>
-
 	<style>
-		.announcement {
-			background-color: #FFF6F2;
-			border: 1px solid #eeeeee;
-			border-radius: 15px;
-			padding: 15px;
+		#comentor .mentee-head {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 18px 20px 8px;
 		}
-
-		.announcement-icon {
-			border-radius: 15px;
-			width: 75px;
-			height: 75px;
+		#comentor .mentee-back {
+			width: 38px;
+			height: 38px;
+			border-radius: 12px;
+			background: var(--rd-surface);
+			border: 1px solid var(--rd-border);
+			color: var(--rd-text);
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			font-size: 30px;
-			color: #000;
+			flex-shrink: 0;
 		}
-
-		.bg-primary-2 {
-			background-color: #e6f1f6;
+		#comentor .mentee-heading {
+			margin: 0;
+			font-size: 1.7rem;
+			font-weight: 700;
+			line-height: 1.2;
+			color: var(--rd-text);
 		}
-
-		.indicator-peserta {
-			position: absolute;
-			top: 0;
-			left: 0;
-			height: 100%;
+		#comentor .mentee-panel {
+			background: var(--rd-surface);
+			border: 1px solid var(--rd-border);
+			border-radius: var(--rd-radius);
+			padding: 18px;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
 		}
-
-		.followup-indicator {
-			display: inline-block;
-			width: 8px;
-			height: 100%;
-			background-color: #ffc107;
-			border-radius: 10px 0 0 10px;
+		#comentor .mentee-stats {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 12px;
 		}
-
-		.register-indicator {
-			display: inline-block;
-			width: 8px;
-			height: 100%;
-			background-color: #28a745;
-			border-radius: 10px 0 0 10px;
+		#comentor .mentee-stat {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			background: var(--rd-surface-2);
+			border: 1px solid var(--rd-border);
+			border-radius: var(--rd-radius-sm);
+			padding: 14px;
 		}
-
-		.class-card {
-			border-radius: 20px;
-			padding: 20px;
-			color: white;
-			background: #EAF8FF;
-		}
-
-		.btn-voucher {
-			border: none;
-			border-radius: 20px;
-			padding: 10px 20px;
-			color: #063548;
-			font-weight: bold;
-		}
-
-		.btn-voucher:hover {
-			opacity: 0.8;
-		}
-
-		.progress-bar {
-			background-color: #063548;
-		}
-
-
-		/* kasih prioritas ke tabel custom */
-		.custom-table thead tr {
-			background-color: #6bb1ce !important;
-			color: #fff !important;
-		}
-
-		/* .custom-table tbody tr:nth-child(odd) {
-			background-color: #e6f1f6 !important;
-		} */
-
-		/* .custom-table tbody tr:nth-child(even) {
-			background-color: #f9f9f9 !important;
-		} */
-
-		.custom-table th,
-		.custom-table td {
-			vertical-align: middle;
-		}
-
-		.custom-table {
+		#comentor .mentee-stat-icon {
+			width: 46px;
+			height: 46px;
 			border-radius: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.25rem;
+			flex-shrink: 0;
+		}
+		#comentor .mentee-stat-icon.teal {
+			background: var(--rd-teal-soft);
+			color: var(--rd-teal);
+		}
+		#comentor .mentee-stat-icon.green {
+			background: var(--rd-green-soft);
+			color: var(--rd-green);
+		}
+		#comentor .mentee-stat-label {
+			color: var(--rd-text-muted);
+			font-size: 0.82rem;
+		}
+		#comentor .mentee-stat-value {
+			color: var(--rd-text);
+			font-weight: 700;
+			font-size: 1.3rem;
+			line-height: 1.1;
+		}
+		#comentor .mentee-ref-note {
+			color: var(--rd-text-muted);
+			font-size: 0.9rem;
+			margin: 0;
+		}
+		#comentor .mentee-ref-box {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			background: var(--rd-surface-2);
+			border: 1px solid var(--rd-border);
+			border-radius: 999px;
+			padding: 6px 6px 6px 16px;
+		}
+		#comentor .mentee-ref-input {
+			flex: 1;
+			min-width: 0;
+			border: 0;
+			background: transparent;
+			color: var(--rd-text);
+			font-size: 0.9rem;
+			outline: none;
+		}
+		#comentor .mentee-ref-btn {
+			flex-shrink: 0;
+			padding: 8px 14px;
+			font-size: 0.85rem;
+		}
+		#comentor .mentee-search {
+			width: 100%;
+			border: 1px solid var(--rd-border);
+			background: var(--rd-surface-2);
+			color: var(--rd-text);
+			border-radius: 999px;
+			padding: 12px 18px;
+			font-size: 0.95rem;
+			outline: none;
+		}
+		#comentor .mentee-search::placeholder {
+			color: var(--rd-text-muted);
+		}
+		#comentor .mentee-search:focus {
+			border-color: var(--rd-primary);
+		}
+		#comentor .mentee-toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+		}
+		#comentor .mentee-chip {
+			border: 1px solid var(--rd-border);
+			background: transparent;
+			color: var(--rd-text-muted);
+			border-radius: 999px;
+			padding: 7px 14px;
+			font-size: 0.85rem;
+			transition: background 0.15s ease, color 0.15s ease;
+		}
+		#comentor .mentee-chip.active {
+			background: var(--rd-primary);
+			border-color: var(--rd-primary);
+			color: var(--rd-primary-contrast);
+		}
+		#comentor .mentee-toolbar-right {
+			margin-left: auto;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+		#comentor .mentee-sort {
+			border: 1px solid var(--rd-border);
+			background: var(--rd-surface-2);
+			color: var(--rd-text);
+			border-radius: 999px;
+			padding: 7px 12px;
+			font-size: 0.85rem;
+		}
+		#comentor .mentee-download {
+			padding: 7px 14px;
+			font-size: 0.85rem;
+		}
+		#comentor .mentee-total {
+			color: var(--rd-text-muted);
+			font-size: 0.9rem;
+		}
+		#comentor .mentee-total strong {
+			color: var(--rd-text);
+		}
+		#comentor .mentee-card {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			background: var(--rd-surface-2);
+			border: 1px solid var(--rd-border);
+			border-radius: var(--rd-radius-sm);
+			padding: 14px 14px 14px 20px;
 			overflow: hidden;
 		}
-
-		.custom-table th,
-		.custom-table td {
-			padding: 12px 16px;
-			/* atas-bawah 12px, kiri-kanan 16px */
+		#comentor .mentee-flag {
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 4px;
 		}
-
+		#comentor .mentee-flag.is-mapping {
+			background: var(--rd-primary);
+		}
+		#comentor .mentee-flag.is-register {
+			background: var(--rd-green);
+		}
+		#comentor .mentee-name {
+			color: var(--rd-text);
+			font-weight: 700;
+			margin: 0;
+		}
+		#comentor .mentee-contact {
+			color: var(--rd-text-muted);
+			font-size: 0.85rem;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 2px 10px;
+		}
+		#comentor .mentee-contact a {
+			color: var(--rd-teal);
+			text-decoration: none;
+		}
+		#comentor .mentee-job {
+			color: var(--rd-text-muted);
+			font-size: 0.85rem;
+		}
+		#comentor .mentee-source {
+			font-size: 0.7rem;
+			color: var(--rd-text-muted);
+			background: rgba(255, 255, 255, 0.06);
+			border-radius: 999px;
+			padding: 2px 8px;
+		}
+		#comentor .mentee-foot {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-end;
+			gap: 10px;
+			flex-wrap: wrap;
+			border-top: 1px solid var(--rd-border);
+			padding-top: 10px;
+		}
+		#comentor .mentee-dates {
+			display: flex;
+			gap: 18px;
+		}
+		#comentor .mentee-dates span {
+			display: block;
+			color: var(--rd-text-muted);
+			font-size: 0.68rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+		#comentor .mentee-dates strong {
+			color: var(--rd-text);
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+		#comentor .mentee-metrics {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 4px;
+		}
+		#comentor .mentee-badges {
+			display: flex;
+			gap: 6px;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+		#comentor .mentee-badge {
+			font-size: 0.72rem;
+			font-weight: 600;
+			padding: 4px 10px;
+			border-radius: 999px;
+		}
+		#comentor .mentee-badge.success {
+			background: var(--rd-green-soft);
+			color: var(--rd-green);
+		}
+		#comentor .mentee-badge.warning {
+			background: var(--rd-primary-soft);
+			color: var(--rd-primary-hover);
+		}
+		#comentor .mentee-badge.muted {
+			background: rgba(255, 255, 255, 0.06);
+			color: var(--rd-text-muted);
+		}
+		#comentor .mentee-statsline {
+			color: var(--rd-text-muted);
+			font-size: 0.8rem;
+			display: flex;
+			gap: 14px;
+		}
+		#comentor .mentee-statsline .bi-journal-bookmark {
+			color: var(--rd-green);
+		}
+		#comentor .mentee-statsline .bi-broadcast {
+			color: var(--rd-primary);
+		}
 		@media (min-width: 992px) {
-			#appCapsule {
+			#comentor #appCapsule {
 				max-width: 1100px;
 			}
-
-			.appContent {
+			#comentor .appContent {
 				margin-left: 200px;
 			}
 		}
 	</style>
 
+	<div class="mentee-head">
+		<button type="button" class="mentee-back" @click="history.back()" aria-label="Kembali">
+			<i class="bi bi-arrow-left"></i>
+		</button>
+		<h1 class="mentee-heading"><?= $page_title ?></h1>
+	</div>
+
 	<template x-if="ui.loading === false">
 
 		<div id="appCapsule" x-data="comentor()">
-			<div class="appContent pt-2 pb-4" style="min-height:90vh">
+			<div class="appContent rd-dashboard" style="min-height:90vh">
 
-				<div class="my-3">
-					<button @click="history.back()" class="btn rounded-4 px-2 btn-white bg-white text-primary">
-						<h6 class="h6 m-0"><i class="bi bi-arrow-left m-0"></i></h6>
-					</button>
-				</div>
+				<template x-if="data?.is_mentor || data?.leader?.role_id == 4">
+					<div class="d-flex flex-column gap-3">
 
-				<template x-if="data?.leader?.role_id == 4">
-					<div>
 						<!-- Referral Co-Mentor -->
-						<div class="p-3 mb-3 rounded-4 bg-white d-flex flex-column gap-2 justify-content-between">
-							<div class="d-flex flex-column flex-md-row gap-2 mb-3">
-								<!-- Card Total Invite -->
-								<div class="flex-fill p-3 rounded-4 d-flex align-items-center justify-content-between" style="background-color: #FFE8E1;">
-									<div class="d-flex align-items-center gap-2">
-										<div class="p-3 rounded-3 d-flex align-items-center justify-content-center" style="background-color: #FDD6C9; width:60px; height:60px;">
-											<i class="bi bi-people-fill fs-3 text-secondary"></i>
-										</div>
+						<template x-if="data?.leader?.role_id == 4">
+							<div class="mentee-panel">
+								<div class="mentee-stats">
+									<div class="mentee-stat">
+										<div class="mentee-stat-icon teal"><i class="bi bi-people-fill"></i></div>
 										<div>
-											<div>Total Peserta</div>
-											<div class="fw-bold fs-5 text-secondary" x-text="data?.total_member ?? 0">0</div>
+											<div class="mentee-stat-label">Total Peserta</div>
+											<div class="mentee-stat-value" x-text="data?.total_member ?? 0">0</div>
+										</div>
+									</div>
+									<div class="mentee-stat">
+										<div class="mentee-stat-icon green"><i class="bi bi-person-check-fill"></i></div>
+										<div>
+											<div class="mentee-stat-label">Total Peserta Tuntas</div>
+											<div class="mentee-stat-value" x-text="data?.total_graduated ?? 0">0</div>
 										</div>
 									</div>
 								</div>
-
-								<!-- Card Total Lulus -->
-								<div class="flex-fill p-3 rounded-4 d-flex align-items-center justify-content-between" style="background-color: #DCFCE6;">
-									<div class="d-flex align-items-center gap-2">
-										<div class="p-3 rounded-3 d-flex align-items-center justify-content-center" style="background-color: #B9F8CF; width:60px; height:60px;">
-											<i class="bi bi-person-check-fill fs-3 text-success"></i>
-										</div>
-										<div>
-											<div>Total Peserta Tuntas</div>
-											<div class="fw-bold fs-5 text-success" x-text="data?.total_graduated ?? 0">0</div>
-										</div>
-									</div>
+								<p class="mentee-ref-note">Kode Referral kamu</p>
+								<div class="mentee-ref-box">
+									<input
+										type="text"
+										class="mentee-ref-input"
+										:value="`https://ruangai.id/cmref/${data?.leader?.referral_code_comentor}`"
+										readonly>
+									<button
+										type="button"
+										class="rd-btn rd-btn-primary mentee-ref-btn"
+										@click="copyToClipboard(data?.leader?.referral_code_comentor)">
+										<i class="bi bi-clipboard"></i> Copy Link
+									</button>
 								</div>
 							</div>
-							<span>Kode Referral kamu</span>
-							<div class="p-2 bg-light rounded-3 d-flex align-items-center">
-								<!-- Input link -->
-								<input
-									type="text"
-									class="form-control border-0 bg-transparent shadow-none"
-									:value="`https://ruangai.id/cmref/${data?.leader?.referral_code_comentor}`"
-									readonly>
+						</template>
 
-								<!-- Tombol copy -->
-								<button
-									class="btn btn-sm btn-light ms-2 border-0 d-flex align-items-center gap-1"
-									@click="copyToClipboard(data?.leader?.referral_code_comentor)">
-									<i class="bi bi-clipboard"></i> Copy Link
+						<!-- Daftar Mentee -->
+						<div class="mentee-panel">
+							<h2 class="rd-section-title mb-0">Daftar Mentee</h2>
+
+							<input
+								type="search"
+								class="mentee-search"
+								placeholder="Cari nama, email, atau WhatsApp..."
+								x-model="search">
+
+							<div class="mentee-toolbar">
+								<button type="button" class="mentee-chip" :class="filterType === 'all' ? 'active' : ''" @click="filterType = 'all'">
+									<i class="bi bi-people-fill"></i> Semua
 								</button>
-							</div>
-						</div>
-
-						<div class="rounded-4 d-flex flex-column gap-2 mt-5 justify-content-between">
-							<h4 class="fw-bold">Daftar Mentee</h4>
-
-							<div class="mb-2">
-								<input
-									type="text"
-									class="form-control"
-									placeholder="Cari peserta..."
-									x-model="search">
-							</div>
-
-							<div class="">
-								<!-- Total Filtered Count -->
-								<div class="mb-2">
-									<span class="text-muted">Total: <span class="fw-semibold text-dark" x-text="filteredMembers.length"></span> Peserta</span>
-								</div>
-
-								<!-- Filter Buttons -->
-								<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
-									<button
-										@click="filterType = 'all'"
-										:class="filterType === 'all' ? 'btn-primary' : 'btn-outline-primary'"
-										class="btn btn-sm">
-										<i class="bi bi-people-fill"></i> Semua
-									</button>
-									<button
-										@click="filterType = 'followup'"
-										:class="filterType === 'followup' ? 'btn-warning' : 'btn-outline-warning'"
-										class="btn btn-sm">
-										<div class="d-inline-block" style="margin: 0 4px 0 0;"></div> Followup
-									</button>
-									<button
-										@click="filterType = 'referral'"
-										:class="filterType === 'referral' ? 'btn-success' : 'btn-outline-success'"
-										class="btn btn-sm">
-										<div class="d-inline-block" style="margin: 0 4px 0 0;"></div> Referral
-									</button>
-
-									<div class="ms-auto d-flex align-items-center gap-2">
-										<label for="sort" class="mb-0">Urutkan:</label>
-										<select id="sort" class="form-select form-select-sm w-auto" x-model="sortOrder" @change="sortMembers">
-											<option value="desc">Terbaru</option>
-											<option value="asc">Terlama</option>
-										</select>
-										<button @click="downloadCSV" class="btn btn-sm btn-outline-primary">
-											<i class="bi bi-download"></i> Unduh Data
+								<template x-if="!data?.is_mentor">
+									<div class="d-flex flex-wrap gap-2">
+										<button type="button" class="mentee-chip" :class="filterType === 'followup' ? 'active' : ''" @click="filterType = 'followup'">
+											Followup
+										</button>
+										<button type="button" class="mentee-chip" :class="filterType === 'referral' ? 'active' : ''" @click="filterType = 'referral'">
+											Referral
 										</button>
 									</div>
+								</template>
+
+								<div class="mentee-toolbar-right">
+									<select id="sort" class="mentee-sort" x-model="sortOrder" @change="sortMembers">
+										<option value="desc">Terbaru</option>
+										<option value="asc">Terlama</option>
+									</select>
+									<button type="button" class="rd-btn rd-btn-outline mentee-download" @click="downloadCSV">
+										<i class="bi bi-download"></i> Unduh
+									</button>
 								</div>
-								<!-- <table class="w-100 mb-0 align-middle custom-table"> -->
-								<!-- <thead>
-										<tr>
-											<th>Mentee</th>
-											<th class="d-none d-lg-table-cell">Profesi</th>
-											<th class="d-none d-lg-table-cell">Tanggal</th>
-											<th>Status</th>
-										</tr>
-									</thead> -->
-								<!-- <tbody> -->
-								<template x-for="(member, index) in filteredMembers" :key="index">
-									<div class="card p-3 rounded-3 mb-3 shadow-sm">
-										<div class="fw-semibold indicator-peserta">
-											<span x-show="member.from == 'mapping'" class="followup-indicator" title="Peserta Followup"></span>
-											<span x-show="member.from != 'mapping'" class="register-indicator" title="Peserta Referral"></span>
+							</div>
+
+							<div class="mentee-total">
+								Total: <strong x-text="filteredMembers.length">0</strong> Peserta
+							</div>
+
+							<template x-for="(member, index) in filteredMembers" :key="index">
+								<div class="mentee-card">
+									<span class="mentee-flag" :class="member.from == 'mapping' ? 'is-mapping' : 'is-register'"></span>
+
+									<div>
+										<h3 class="mentee-name" x-text="member.fullname"></h3>
+										<div class="mentee-contact">
+											<span x-text="member.email"></span>
+											<a :href="`https://wa.me/${member.whatsapp}`" target="_blank" x-text="member.whatsapp"></a>
 										</div>
-										<div class="row ps-2">
-											<div class="col-md-6 mb-2 mb-md-0">
-												<div class="d-flex position-relative">
-													<div>
-														<strong class="fw-bold" x-text="member.fullname"></strong> <br>
-														(<span x-text="member.email"></span>) -
-														<a :href="`https://wa.me/${member.whatsapp}`"
-															target="_blank"
-															class="small"
-															x-text="member.whatsapp"></a>
-														<br>
-														<span x-text="member.occupation || '-'"></span>
-													</div>
-												</div>
+										<div class="d-flex align-items-center flex-wrap gap-2">
+											<div class="mentee-job" x-show="member.occupation || !data?.is_mentor" x-text="member.occupation || '-'"></div>
+											<span class="mentee-source" x-show="member.source" x-text="'Source: ' + member.source"></span>
+										</div>
+									</div>
+
+									<div class="mentee-foot">
+										<div class="mentee-dates">
+											<div>
+												<span>Bergabung</span>
+												<strong class="text-nowrap" x-text="member.tanggal_daftar ? new Date(member.tanggal_daftar).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'}) : '-'"></strong>
 											</div>
+											<div x-show="!data?.is_mentor">
+												<span>Lulus</span>
+												<strong class="text-nowrap" x-text="member.tanggal_klaim_sertifikat ? new Date(member.tanggal_klaim_sertifikat).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'}) : '-'"></strong>
+											</div>
+										</div>
 
-											<!-- Display only in mobile view -->
-											<div class="border-bottom mb-3 d-md-none"></div>
-
-											<div class="col-md-6 ps-0 d-flex justify-content-between align-items-top">
-												<div>
-													<div class="px-2 py-0 rounded-3">
-														<strong>Bergabung:</strong>
-														<span class="text-nowrap" x-text="member.tanggal_daftar ? new Date(member.tanggal_daftar).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'}) : '-'"></span> <br>
-													</div>
-													<div class="px-2 py-0 rounded-3">
-														<strong>Lulus:</strong>
-														<span class="text-nowrap" x-text="member.tanggal_klaim_sertifikat ? new Date(member.tanggal_klaim_sertifikat).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'}) : '-'"></span>
-													</div>
-												</div>
-
-												<div class="text-end">
-													<div class="mb-1">
-														<template x-if="member.graduate == 1">
-															<span class="badge bg-success fw-semibold">Tuntas</span>
-														</template>
-														<template x-if="member.progress == 100 && member.total_live_session >= 1 && member.graduate != 1">
-															<span class="badge bg-secondary fw-semibold">Belum Klaim Sertifikat</span>
-														</template>
-														<template x-if="member.progress == 100 && member.total_live_session == 0 && member.graduate != 1">
-															<span class="badge bg-warning fw-semibold">Belum Live</span>
-														</template>
-														<template x-if="member.progress != 100 && member.total_live_session >= 1 && member.graduate != 1">
-															<span class="badge bg-warning fw-semibold">Belum Course</span>
-														</template>
-														<template x-if="member.progress < 100 && member.total_live_session == 0 && member.graduate != 1">
-															<span class="badge bg-secondary-subtle text-dark fw-semibold">Masih Belajar</span>
-														</template>
-													</div>
-
-													<!-- statistik progres -->
-													<div class="d-flex align-items-center justify-content-end gap-2 text-muted small">
-														<span><i class="bi bi-journal-bookmark text-success"></i> <span x-text="member.progress + '%'"></span></span>
-														<span><i class="bi bi-broadcast text-danger"></i> <span x-text="member.total_live_session + 'x'"></span></span>
-													</div>
-												</div>
+										<div class="mentee-metrics" x-show="!data?.is_mentor">
+											<div class="mentee-badges">
+												<template x-if="member.graduate == 1">
+													<span class="mentee-badge success">Tuntas</span>
+												</template>
+												<template x-if="member.progress == 100 && member.total_live_session >= 1 && member.graduate != 1">
+													<span class="mentee-badge muted">Belum Klaim Sertifikat</span>
+												</template>
+												<template x-if="member.progress == 100 && member.total_live_session == 0 && member.graduate != 1">
+													<span class="mentee-badge warning">Belum Live</span>
+												</template>
+												<template x-if="member.progress != 100 && member.total_live_session >= 1 && member.graduate != 1">
+													<span class="mentee-badge warning">Belum Course</span>
+												</template>
+												<template x-if="member.progress < 100 && member.total_live_session == 0 && member.graduate != 1">
+													<span class="mentee-badge muted">Masih Belajar</span>
+												</template>
+											</div>
+											<div class="mentee-statsline">
+												<span><i class="bi bi-journal-bookmark"></i> <span x-text="member.progress + '%'"></span></span>
+												<span><i class="bi bi-broadcast"></i> <span x-text="member.total_live_session + 'x'"></span></span>
 											</div>
 										</div>
 									</div>
-								</template>
-								<!-- </tbody>
-								</table> -->
-							</div>
-
-
+								</div>
+							</template>
 						</div>
+
 					</div>
 				</template>
 
@@ -325,11 +462,11 @@
 
 	</template>
 
-	<!-- Show loading state  -->
+	<!-- Show loading state -->
 	<div x-show="ui.loading === true">
-		<div class="appContent pt-2 pb-4" style="min-height:90vh">
+		<div class="appContent py-4" style="min-height:90vh">
 			<div class="d-flex justify-content-center align-items-center" style="height: 80vh;">
-				<div class="spinner-border text-primary" role="status">
+				<div class="spinner-border" style="color: var(--rd-primary);" role="status">
 					<span class="visually-hidden">Loading...</span>
 				</div>
 			</div>

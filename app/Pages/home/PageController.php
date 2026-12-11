@@ -205,7 +205,8 @@ class PageController extends BaseController
                 ->getRowArray();
         }
 
-        $this->data['is_comentor'] = $jwt->user['role_id'] == 4 ? true : false;
+        $this->data['is_comentor'] = in_array((int) $jwt->user['role_id'], [4, 5], true);
+        $this->data['is_mentor'] = (int) $jwt->user['role_id'] === 5;
         $this->data['scholarship_url'] = scholarship_registration_url($jwt->user_id);
         $this->data['student']['graduate'] = $this->data['student'] && isset($this->data['student']['graduate']) && $this->data['student']['graduate'] === '1' ? true : false;
 

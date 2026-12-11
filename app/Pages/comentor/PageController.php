@@ -11,6 +11,8 @@ class PageController extends BaseController
         'page_title'  => 'Co-Mentor',
         'module'      => 'comentor',
         'active_page' => 'comentor',
+        'body_class'  => 'rd-dashboard-page',
+        'data_url'    => '/comentor/data/',
     ];
 
     public function getData()
@@ -21,6 +23,12 @@ class PageController extends BaseController
         $jwt = $Heroic->checkToken(true);
         $this->data['name'] = $jwt->user['name'];
 
+        // Role Mentor (5) melihat peserta kerjasama RAI-CAREER
+        $isMentor = (int) ($jwt->user['role_id'] ?? 0) === 5;
+        if ($isMentor) {
+            $this->data['page_title'] = 'Mentor';
+        }
+
         $db = \Config\Database::connect();
         
         // Check if user is scholarship participant
@@ -29,7 +37,7 @@ class PageController extends BaseController
         $this->data['scholarship_url'] = scholarship_registration_url($jwt->user_id);
         
         // If user is not scholarship participant, return early with empty data
-        if (!$this->data['is_scholarship_participant']) {
+        if (! $this->data['is_scholarship_participant'] && ! $isMentor) {
             $this->data['leader'] = null;
             $this->data['members'] = [];
             $this->data['total_member'] = 0;
@@ -48,7 +56,7 @@ class PageController extends BaseController
             ->first();
         
         // Additional null check for leader
-        if (!$leader) {
+        if (! $leader && ! $isMentor) {
             $this->data['leader'] = null;
             $this->data['members'] = [];
             $this->data['total_member'] = 0;
@@ -83,11 +91,32 @@ class PageController extends BaseController
         //     ->get();
 
         // Get memberQuery from view_participants
-        $members = $db->table('view_participants')
-            ->select('view_participants.*')
-            ->where('view_participants.reference_comentor', $leader['referral_code_comentor'])
-            ->get()
-            ->getResultArray();
+        if ($isMentor) {
+            // Peserta kerjasama RAI-CAREER (source AIforMarketer & RuangAIxBetterAndCo)
+            $members = $db->table('users')
+                ->select('users.name as fullname, users.email, users.phone as whatsapp, users.source, user_profiles.occupation, users.created_at as tanggal_daftar')
+                ->join('user_profiles', 'user_profiles.user_id = users.id AND user_profiles.deleted_at IS NULL', 'left')
+                ->whereIn('users.source', ['AIforMarketer', 'RuangAIxBetterAndCo'])
+                ->where('users.deleted_at', null)
+                ->orderBy('users.created_at', 'DESC')
+                ->get()
+                ->getResultArray();
+
+            foreach ($members as $key => $member) {
+                $members[$key]['graduate']                  = 0;
+                $members[$key]['progress']                  = 0;
+                $members[$key]['total_live_session']        = 0;
+                $members[$key]['tanggal_klaim_sertifikat']  = null;
+                $members[$key]['is_reference_followup']     = 0;
+            }
+        } else {
+            $referralCode = $leader['referral_code_comentor'] ?? null;
+            $members = $db->table('view_participants')
+                ->select('view_participants.*')
+                ->where('view_participants.reference_comentor', $referralCode)
+                ->get()
+                ->getResultArray();
+        }
 
         // Mapping occupation ke bahasa Indonesia
         $occupationMap = [
@@ -135,6 +164,7 @@ class PageController extends BaseController
         $this->data['total_member'] = count($members);
         $this->data['members'] = $members;
         $this->data['leader'] = $leader;
+        $this->data['is_mentor'] = $isMentor;
 
         return $this->respond($this->data);
     }
