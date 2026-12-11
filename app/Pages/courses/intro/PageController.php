@@ -174,7 +174,7 @@ class PageController extends BaseController
 
             $this->data['last_progress_lesson_id'] = $lastProgress['lesson_id'] ?? null;
 
-            $this->data['is_comentor'] = $jwt->user['role_id'] == 4 ? true : false;
+            $this->data['is_comentor'] = ($jwt->user['role_slug'] ?? '') === 'co-mentor';
             $this->data['group_comentor'] = false;
             if ($this->data['student']['reference'] ?? null) {
                 $this->data['group_comentor'] = $db->table('shorteners')

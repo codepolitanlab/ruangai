@@ -319,11 +319,11 @@
 		<div id="appCapsule" x-data="comentor()">
 			<div class="appContent rd-dashboard" style="min-height:90vh">
 
-				<template x-if="data?.is_mentor || data?.leader?.role_id == 4">
+				<template x-if="data?.is_mentor || data?.leader?.role_slug == 'co-mentor'">
 					<div class="d-flex flex-column gap-3">
 
 						<!-- Referral Co-Mentor -->
-						<template x-if="data?.leader?.role_id == 4">
+						<template x-if="data?.leader?.role_slug == 'co-mentor'">
 							<div class="mentee-panel">
 								<div class="mentee-stats">
 									<div class="mentee-stat">

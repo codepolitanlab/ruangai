@@ -24,7 +24,7 @@ class PageController extends BaseController
         $this->data['name'] = $jwt->user['name'];
 
         // Role Mentor (5) melihat peserta kerjasama RAI-CAREER
-        $isMentor = (int) ($jwt->user['role_id'] ?? 0) === 5;
+        $isMentor = ($jwt->user['role_slug'] ?? '') === 'mentor';
         if ($isMentor) {
             $this->data['page_title'] = 'Mentor';
         }
@@ -48,8 +48,9 @@ class PageController extends BaseController
 
         $participantModel = new \App\Models\ScholarshipParticipantModel();
         $leader = $participantModel
-            ->select('scholarship_participants.*, users.role_id, user_profiles.occupation as jobs')
+            ->select('scholarship_participants.*, users.role_id, roles.role_slug, user_profiles.occupation as jobs')
             ->join('users', 'users.id = scholarship_participants.user_id')
+            ->join('roles', 'roles.id = users.role_id', 'left')
             ->join('user_profiles', 'user_profiles.user_id = scholarship_participants.user_id', 'left')
             ->where('scholarship_participants.user_id', $jwt->user_id)
             ->where('scholarship_participants.deleted_at', null)
