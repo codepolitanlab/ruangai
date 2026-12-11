@@ -179,7 +179,8 @@ class ScholarshipController extends ResourceController
                 $data['reference_comentor'] = 'rai-career';
             }
 
-            if ($source === 'aiformarketing') {
+            // Kerjasama RAI-CAREER: program RuangAIWebinar / source AIforMarketer
+            if ($source === 'AIforMarketer' || ($data['program'] ?? '') === 'RuangAIWebinar') {
                 $data['reference_comentor'] = 'rai-career';
             }
 
