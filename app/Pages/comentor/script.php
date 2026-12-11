@@ -6,8 +6,14 @@
       errorMessage: null,
       search: "", // keyword pencarian
       filteredMembers: [], // hasil filter
-      sortOrder: "asc",
+      sortOrder: "desc",
       filterType: "all", // all, followup, referral
+      sourceFilter: "all", // all, atau nilai source peserta
+
+      get sourceOptions() {
+        const members = this.data?.members ?? [];
+        return [...new Set(members.map(m => (m.source || "").trim()).filter(Boolean))];
+      },
 
       init() {
         // auto filter saat ketik
@@ -17,6 +23,11 @@
         
         // auto filter saat ganti filter type
         this.$watch("filterType", () => {
+          this.filterMembers(this.search);
+        });
+
+        // auto filter saat ganti source
+        this.$watch("sourceFilter", () => {
           this.filterMembers(this.search);
         });
 
@@ -34,6 +45,11 @@
           members = members.filter(m => m.from === "mapping");
         } else if (this.filterType === "referral") {
           members = members.filter(m => m.from !== "mapping");
+        }
+
+        // Filter by source
+        if (this.sourceFilter !== "all") {
+          members = members.filter(m => (m.source || "") === this.sourceFilter);
         }
         
         // Then filter by keyword
@@ -81,7 +97,7 @@
 
         try {
           // Buat header CSV
-          const headers = ["Nama", "Email", "Whatsapp", "Profesi", "Peserta Dari", "Tanggal Bergabung", "Tanggal Lulus", "Status", "Progres", "Live Session"];
+          const headers = ["Nama", "Email", "Whatsapp", "Profesi", "Source", "Peserta Dari", "Tanggal Bergabung", "Tanggal Lulus", "Status", "Progres", "Live Session"];
 
           // Mapping data ke baris CSV
           const rows = this.filteredMembers.map(member => {
@@ -109,6 +125,7 @@
               member.email,
               member.whatsapp || '',
               member.occupation || member.jobs,
+              member.source || '',
               pesertaDari,
               tanggalBergabung,
               tanggalLulus,

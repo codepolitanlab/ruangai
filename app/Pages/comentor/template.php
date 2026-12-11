@@ -154,6 +154,23 @@
 			border-color: var(--rd-primary);
 			color: var(--rd-primary-contrast);
 		}
+		#comentor .mentee-source-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+		}
+		#comentor .mentee-source-label {
+			color: var(--rd-text-muted);
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+		#comentor .mentee-chip.source.active {
+			background: var(--rd-teal);
+			border-color: var(--rd-teal);
+			color: #04211d;
+		}
 		#comentor .mentee-toolbar-right {
 			margin-left: auto;
 			display: flex;
@@ -392,6 +409,16 @@
 										<i class="bi bi-download"></i> Unduh
 									</button>
 								</div>
+							</div>
+
+							<div class="mentee-source-row" x-show="sourceOptions.length">
+								<span class="mentee-source-label">Source</span>
+								<button type="button" class="mentee-chip source" :class="sourceFilter === 'all' ? 'active' : ''" @click="sourceFilter = 'all'">
+									Semua
+								</button>
+								<template x-for="src in sourceOptions" :key="src">
+									<button type="button" class="mentee-chip source" :class="sourceFilter === src ? 'active' : ''" @click="sourceFilter = src" x-text="src"></button>
+								</template>
 							</div>
 
 							<div class="mentee-total">
