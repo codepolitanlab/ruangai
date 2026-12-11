@@ -179,6 +179,10 @@ class ScholarshipController extends ResourceController
                 $data['reference_comentor'] = 'rai-career';
             }
 
+            if ($source === 'aiformarketing') {
+                $data['reference_comentor'] = 'rai-career';
+            }
+
             $userId   = $userModel->insert([
                 'name'     => $data['fullname'],
                 'username' => $username,
