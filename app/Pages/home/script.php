@@ -129,6 +129,11 @@
         const meeting = this.data?.live_meeting;
         if (!meeting || this.registeringZoom) return;
 
+        if (meeting.is_ended) {
+          $heroicHelper.toastr('Sesi live sudah selesai. Pendaftaran ditutup.', 'warning', 'bottom');
+          return;
+        }
+
         if (!this.meta.isValidEmail) {
           $heroicHelper.toastr('Silakan verifikasi email Anda terlebih dahulu.', 'warning', 'bottom');
           this.showPopupVerification();
@@ -169,6 +174,17 @@
           .finally(() => {
             this.registeringZoom = false;
           });
+      },
+
+      previewThumb(url) {
+        if (!url) return;
+
+        if (typeof Fancybox === 'undefined') {
+          window.open(url, '_blank', 'noopener');
+          return;
+        }
+
+        Fancybox.show([{ src: url, type: 'image' }]);
       },
 
       escapeHtml(value) {

@@ -138,11 +138,27 @@ class PageController extends BaseController
 
             // Get zoom_meeting_id from live_meeting table
             $liveMeetingModel = model('Course\Models\LiveMeetingModel');
-            $liveMeeting      = $liveMeetingModel->select('live_meetings.id, zoom_meeting_id, zoom_link, course_id')
+            $liveMeeting      = $liveMeetingModel->select('live_meetings.id, zoom_meeting_id, zoom_link, course_id, meeting_date, meeting_time, meeting_duration')
                                                 ->join('live_batch', 'live_batch.id = live_meetings.live_batch_id')
                                                 ->where('meeting_code', $meeting_code)
                                                 ->first();
+            if (! $liveMeeting) {
+                return $this->respond([
+                    'status'  => 'error',
+                    'message' => 'Meeting not found',
+                ]);
+            }
             $zoom_meeting_id  = $liveMeeting['zoom_meeting_id'] ?? null;
+
+            // Pendaftaran ditutup setelah durasi meeting berakhir
+            $meetingEnd = strtotime($liveMeeting['meeting_date'] . ' ' . $liveMeeting['meeting_time'])
+                + ((int) ($liveMeeting['meeting_duration'] ?: 120)) * 60;
+            if (time() > $meetingEnd) {
+                return $this->respond([
+                    'status'  => 'error',
+                    'message' => 'Sesi live sudah selesai. Pendaftaran ditutup.',
+                ]);
+            }
 
             // Register user to Zoom Meeting
             if($zoom_meeting_id) {

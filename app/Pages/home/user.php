@@ -30,7 +30,9 @@
                 <span class="rd-live-tag">
                     <span class="rd-live-dot" x-show="data?.live_meeting?.status_date === 'ongoing'"></span>
                     <i class="bi bi-camera-video"></i>
-                    <span x-text="data?.live_meeting?.status_date === 'ongoing' ? 'Sedang Berlangsung' : 'Live Session'"></span>
+                    <span x-text="data?.live_meeting?.status_date === 'ongoing'
+                        ? 'Sedang Berlangsung'
+                        : (data?.live_meeting?.status_date === 'ended' ? 'Sesi Selesai' : 'Live Session')"></span>
                 </span>
                 <span class="rd-badge rd-badge-outline" x-show="data?.live_meeting?.batch_name" x-text="data?.live_meeting?.batch_name"></span>
             </div>
@@ -49,17 +51,24 @@
                    :href="data?.live_meeting?.whatsapp_group" target="_blank" rel="noopener">
                     <i class="bi bi-whatsapp"></i> Gabung Grup WhatsApp
                 </a>
-                <button type="button" class="rd-btn rd-btn-primary" x-show="!data?.live_meeting?.zoom_join_link"
+                <button type="button" class="rd-btn rd-btn-primary"
+                        x-show="!data?.live_meeting?.zoom_join_link && !data?.live_meeting?.is_ended"
                         :disabled="registeringZoom || !data?.live_meeting?.can_register"
                         @click="registerZoom()">
                     <span x-show="registeringZoom" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                     <i class="bi bi-camera-video" x-show="!registeringZoom"></i>
                     <span x-text="data?.live_meeting?.can_register ? 'Daftar Zoom' : 'Zoom belum tersedia'"></span>
                 </button>
+                <span class="rd-btn rd-btn-muted"
+                      x-show="!data?.live_meeting?.zoom_join_link && data?.live_meeting?.is_ended">
+                    <i class="bi bi-clock-history"></i> Pendaftaran ditutup
+                </span>
             </div>
         </div>
         <img class="rd-live-thumb" x-show="data?.live_meeting?.thumbnail"
-             :src="data?.live_meeting?.thumbnail" :alt="data?.live_meeting?.title" loading="lazy">
+             :src="data?.live_meeting?.thumbnail" :alt="data?.live_meeting?.title" loading="lazy"
+             role="button" title="Lihat gambar"
+             @click="previewThumb(data?.live_meeting?.thumbnail)">
     </section>
 
     <!-- ===== Terakhir dipelajari ===== -->

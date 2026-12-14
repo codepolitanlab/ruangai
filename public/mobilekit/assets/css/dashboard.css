@@ -145,6 +145,7 @@ body.rd-dashboard-page {
     flex-shrink: 0;
     object-fit: cover;
     border-radius: var(--rd-radius-sm);
+    cursor: zoom-in;
 }
 
 @media (max-width: 575.98px) {
@@ -240,6 +241,12 @@ body.rd-dashboard-page {
 .rd-btn-whatsapp:hover {
     background: var(--rd-green);
     color: var(--rd-primary-contrast);
+}
+
+.rd-btn-muted {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--rd-text-muted);
+    cursor: default;
 }
 
 /* Dialog konfirmasi (SweetAlert2) dengan tema dashboard */

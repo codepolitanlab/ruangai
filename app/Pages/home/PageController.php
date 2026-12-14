@@ -492,7 +492,13 @@ class PageController extends BaseController
         $start     = strtotime($meeting['meeting_date'] . ' ' . $meeting['meeting_time']);
         $end       = $start + ((int) ($meeting['meeting_duration'] ?: 120)) * 60;
         $now       = time();
-        $isOngoing = $meeting['status'] === 'ongoing' || ($now >= $start && $now <= $end);
+        // Sudah lewat lebih dari sehari → jangan tampilkan kartunya lagi
+        if ($now > $end + 86400) {
+            return null;
+        }
+
+        $isEnded   = $now > $end;
+        $isOngoing = ! $isEnded && ($meeting['status'] === 'ongoing' || $now >= $start);
 
         $attendance = $db->table('live_attendance')
             ->select('zoom_join_link')
@@ -512,7 +518,8 @@ class PageController extends BaseController
             'thumbnail'      => $meeting['thumbnail'],
             'whatsapp_group' => $meeting['whatsapp_group'],
             'batch_name'     => $meeting['batch_name'],
-            'status_date'    => $isOngoing ? 'ongoing' : 'upcoming',
+            'status_date'    => $isEnded ? 'ended' : ($isOngoing ? 'ongoing' : 'upcoming'),
+            'is_ended'       => $isEnded,
             'can_register'   => ! empty($meeting['zoom_meeting_id']) || ! empty($meeting['zoom_link']),
             'zoom_join_link' => $attendance['zoom_join_link'] ?? null,
         ];
