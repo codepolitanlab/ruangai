@@ -247,6 +247,10 @@
 			border-radius: 999px;
 			padding: 2px 8px;
 		}
+		#comentor .mentee-source.is-live {
+			color: var(--rd-green);
+			background: var(--rd-green-soft);
+		}
 		#comentor .mentee-foot {
 			display: flex;
 			justify-content: space-between;
@@ -438,6 +442,7 @@
 										<div class="d-flex align-items-center flex-wrap gap-2">
 											<div class="mentee-job" x-show="member.occupation || !data?.is_mentor" x-text="member.occupation || '-'"></div>
 											<span class="mentee-source" x-show="member.source" x-text="'Source: ' + member.source"></span>
+											<span class="mentee-source is-live" x-show="member.from_live"><i class="bi bi-broadcast"></i> Peserta Live</span>
 										</div>
 									</div>
 

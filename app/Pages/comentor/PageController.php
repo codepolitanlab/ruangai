@@ -93,11 +93,33 @@ class PageController extends BaseController
 
         // Get memberQuery from view_participants
         if ($isMentor) {
-            // Peserta kerjasama RAI-CAREER (source AIforMarketer & RuangAIxBetterAndCo)
-            $members = $db->table('users')
-                ->select('users.name as fullname, users.email, users.phone as whatsapp, users.source, user_profiles.occupation, users.created_at as tanggal_daftar')
+            // Meeting live yang pendaftarnya ikut masuk daftar mentee RAI-CAREER,
+            // walau users.source-nya bukan AIforMarketer.
+            $mentorMeetingCodes = ['WEBINAR17DESEMBER']; // Webinar Desember 2026
+
+            $liveRegistrantIds = array_column(
+                $db->table('live_attendance')
+                    ->select('live_attendance.user_id')
+                    ->join('live_meetings', 'live_meetings.id = live_attendance.live_meeting_id')
+                    ->whereIn('live_meetings.meeting_code', $mentorMeetingCodes)
+                    ->where('live_attendance.deleted_at', null)
+                    ->get()
+                    ->getResultArray(),
+                'user_id'
+            );
+
+            $membersQuery = $db->table('users')
+                ->select('users.id as user_id, users.name as fullname, users.email, users.phone as whatsapp, users.source, user_profiles.occupation, users.created_at as tanggal_daftar')
                 ->join('user_profiles', 'user_profiles.user_id = users.id AND user_profiles.deleted_at IS NULL', 'left')
-                ->whereIn('users.source', ['AIforMarketer', 'RuangAIxBetterAndCo'])
+                ->groupStart()
+                    ->whereIn('users.source', ['AIforMarketer', 'RuangAIxBetterAndCo']);
+
+            if ($liveRegistrantIds) {
+                $membersQuery->orWhereIn('users.id', $liveRegistrantIds);
+            }
+
+            $members = $membersQuery
+                ->groupEnd()
                 ->where('users.deleted_at', null)
                 ->orderBy('users.created_at', 'DESC')
                 ->get()
@@ -119,6 +141,8 @@ class PageController extends BaseController
                 ->getResultArray();
         }
 
+        $liveRegistrantIdSet = array_map('intval', $liveRegistrantIds ?? []);
+
         // Mapping occupation ke bahasa Indonesia
         $occupationMap = [
             'employee' => 'Karyawan / Profesional / PNS',
@@ -131,6 +155,9 @@ class PageController extends BaseController
         ];
 
         foreach ($members as $key => $member) {
+            // Penanda peserta yang masuk lewat pendaftaran live webinar RAI-CAREER
+            $members[$key]['from_live'] = in_array((int) ($member['user_id'] ?? 0), $liveRegistrantIdSet, true);
+
             // Fix untuk batch 1: graduated_at hanya valid jika ada live attendance sejak 2025-08-12
             // Cek program = RuangAI2025B1 ATAU prev_chapter = RuangAI2025B1 (yang daftar ulang)
             

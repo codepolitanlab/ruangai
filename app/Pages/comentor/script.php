@@ -118,7 +118,8 @@
               : '-';
 
             // Tentukan dari mana peserta berasal
-            const pesertaDari = member.from === 'mapping' ? 'Mapping' : 'Register';
+            let pesertaDari = member.from === 'mapping' ? 'Mapping' : 'Register';
+            if (member.from_live) pesertaDari = 'Daftar Live';
 
             return [
               member.fullname,
