@@ -82,6 +82,9 @@ class PageController extends BaseController
         // Bootcamp aktif yang diikuti — dipakai section "Bootcamp Aktif" di Beranda
         $this->data['my_bootcamps'] = $liveSessions;
 
+        // Live meeting terdekat (batch upcoming/ongoing) — kartu "Live Session" di Beranda
+        $this->data['live_meeting'] = $this->nearestLiveMeeting($db, (int) $jwt->user_id);
+
         // ===== Kelas Terbaru (Beranda) — realtime dari cls_classes, hanya status active =====
         // Semua kartu kelas mengarah ke situs utama RuangAI (link eksternal).
         $latestClasses = $db->table('cls_classes c')
@@ -457,6 +460,62 @@ class PageController extends BaseController
         usort($candidates, static fn ($a, $b) => strcmp($b['time'], $a['time']));
 
         return $candidates[0]['item'];
+    }
+
+    /**
+     * Live meeting terdekat untuk kartu "Live Session" di Beranda.
+     * Batch upcoming/ongoing + meeting scheduled/ongoing. Yang dipilih: meeting
+     * yang belum selesai & paling dekat dengan sekarang; kalau semuanya sudah
+     * lewat (status belum diperbarui admin), ambil yang paling dekat.
+     */
+    private function nearestLiveMeeting($db, int $userId): ?array
+    {
+        $meetingEnd = 'TIMESTAMP(m.meeting_date, ADDTIME(m.meeting_time, SEC_TO_TIME(COALESCE(m.meeting_duration, 120) * 60)))';
+
+        $meeting = $db->table('live_meetings m')
+            ->select('m.id, m.meeting_code, m.title, m.mentor_name, m.meeting_date, m.meeting_time, m.meeting_duration, m.thumbnail, m.whatsapp_group, m.status, m.zoom_meeting_id, m.zoom_link, b.name AS batch_name')
+            ->join('live_batch b', 'b.id = m.live_batch_id')
+            ->whereIn('b.status', ['upcoming', 'ongoing'])
+            ->whereIn('m.status', ['scheduled', 'ongoing'])
+            ->where('m.deleted_at', null)
+            ->where('b.deleted_at', null)
+            ->orderBy("({$meetingEnd} >= NOW())", 'DESC', false)
+            ->orderBy('ABS(TIMESTAMPDIFF(SECOND, TIMESTAMP(m.meeting_date, m.meeting_time), NOW()))', 'ASC', false)
+            ->limit(1)
+            ->get()
+            ->getRowArray();
+
+        if (! $meeting) {
+            return null;
+        }
+
+        $start     = strtotime($meeting['meeting_date'] . ' ' . $meeting['meeting_time']);
+        $end       = $start + ((int) ($meeting['meeting_duration'] ?: 120)) * 60;
+        $now       = time();
+        $isOngoing = $meeting['status'] === 'ongoing' || ($now >= $start && $now <= $end);
+
+        $attendance = $db->table('live_attendance')
+            ->select('zoom_join_link')
+            ->where('user_id', $userId)
+            ->where('live_meeting_id', $meeting['id'])
+            ->where('deleted_at', null)
+            ->orderBy('id', 'DESC')
+            ->get()
+            ->getRowArray();
+
+        return [
+            'meeting_code'   => $meeting['meeting_code'],
+            'title'          => $meeting['title'],
+            'mentor_name'    => $meeting['mentor_name'],
+            'meeting_date'   => $meeting['meeting_date'],
+            'meeting_time'   => $meeting['meeting_time'],
+            'thumbnail'      => $meeting['thumbnail'],
+            'whatsapp_group' => $meeting['whatsapp_group'],
+            'batch_name'     => $meeting['batch_name'],
+            'status_date'    => $isOngoing ? 'ongoing' : 'upcoming',
+            'can_register'   => ! empty($meeting['zoom_meeting_id']) || ! empty($meeting['zoom_link']),
+            'zoom_join_link' => $attendance['zoom_join_link'] ?? null,
+        ];
     }
 
     /**

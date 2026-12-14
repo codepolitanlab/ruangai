@@ -115,6 +115,175 @@ body.rd-dashboard-page {
 }
 
 /* ==========================================================================
+   Live session terdekat
+   ========================================================================== */
+.rd-live-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--rd-radius);
+    background-color: var(--rd-surface);
+    background-image: linear-gradient(135deg, rgba(255, 122, 26, 0.2), rgba(17, 27, 46, 0.4));
+    border: 1px solid rgba(255, 122, 26, 0.45);
+    padding: 20px;
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+}
+
+.rd-live-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Thumbnail meeting di sisi kanan kartu */
+.rd-live-thumb {
+    width: 240px;
+    max-height: 220px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: var(--rd-radius-sm);
+}
+
+@media (max-width: 575.98px) {
+    .rd-live-card {
+        flex-direction: column-reverse;
+    }
+
+    .rd-live-thumb {
+        width: 100%;
+        height: 150px;
+    }
+}
+
+.rd-live-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.rd-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--rd-primary-contrast);
+    background: var(--rd-primary);
+    padding: 5px 12px;
+    border-radius: 999px;
+}
+
+.rd-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    animation: rd-live-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes rd-live-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.35; transform: scale(0.7); }
+}
+
+.rd-live-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+    color: var(--rd-text);
+}
+
+.rd-live-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--rd-text-muted);
+}
+
+.rd-live-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rd-live-meta i {
+    color: var(--rd-primary);
+}
+
+.rd-live-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.rd-live-actions .rd-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.rd-btn-whatsapp {
+    background: var(--rd-green-soft);
+    color: var(--rd-green);
+    border: 1px solid var(--rd-green);
+}
+
+.rd-btn-whatsapp:hover {
+    background: var(--rd-green);
+    color: var(--rd-primary-contrast);
+}
+
+/* Dialog konfirmasi (SweetAlert2) dengan tema dashboard */
+.rd-swal {
+    border: 1px solid var(--rd-border);
+    border-radius: var(--rd-radius) !important;
+    font-family: inherit;
+}
+
+.rd-swal .swal2-title {
+    color: var(--rd-text);
+    font-weight: 800;
+}
+
+.rd-swal .swal2-html-container {
+    color: var(--rd-text-muted);
+}
+
+.rd-swal .rd-swal-event {
+    color: var(--rd-text);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--rd-border);
+    border-radius: var(--rd-radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.rd-swal .rd-swal-note {
+    margin: 0;
+    color: var(--rd-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.rd-swal .swal2-confirm,
+.rd-swal .swal2-cancel {
+    border-radius: 999px !important;
+    font-weight: 600;
+}
+
+/* ==========================================================================
    Terakhir dipelajari (lanjutkan belajar)
    ========================================================================== */
 .rd-resume {

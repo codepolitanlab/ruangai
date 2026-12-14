@@ -27,6 +27,7 @@
 
       otp: ['', '', '', '', '', ''], // 6 digit OTP
       modalInstance: null,
+      registeringZoom: false,
 
       resendCooldown: 0,
       resendTimer: null,
@@ -118,6 +119,66 @@
           minutes: String(minutes).padStart(2, "0"),
           seconds: String(seconds).padStart(2, "0"),
         };
+      },
+
+      /**
+       * Daftar live meeting terdekat ke Zoom (lewat /courses/zoom/register),
+       * lalu simpan join link hasil registrasi di data.live_meeting.
+       */
+      async registerZoom() {
+        const meeting = this.data?.live_meeting;
+        if (!meeting || this.registeringZoom) return;
+
+        if (!this.meta.isValidEmail) {
+          $heroicHelper.toastr('Silakan verifikasi email Anda terlebih dahulu.', 'warning', 'bottom');
+          this.showPopupVerification();
+          return;
+        }
+
+        const confirmed = await Swal.fire({
+          title: 'Daftar Live Session?',
+          html: `<div class="rd-swal-event">${this.escapeHtml(meeting.title)}</div>
+                 <p class="rd-swal-note">Kamu akan didaftarkan ke meeting Zoom ini.</p>`,
+          icon: 'question',
+          iconColor: '#FF7A1A',
+          background: '#111B2E',
+          color: '#FFFFFF',
+          showCancelButton: true,
+          confirmButtonText: 'Ya, Daftar Zoom',
+          cancelButtonText: 'Batal',
+          confirmButtonColor: '#FF7A1A',
+          cancelButtonColor: '#2A3B5A',
+          reverseButtons: true,
+          customClass: { popup: 'rd-swal' },
+        }).then((result) => result.isConfirmed);
+        if (!confirmed) return;
+
+        this.registeringZoom = true;
+        $heroicHelper.post('/courses/zoom/register', { meeting_code: meeting.meeting_code })
+          .then((response) => {
+            if (response.data?.status === 'success' && response.data?.zoom_join_link) {
+              meeting.zoom_join_link = response.data.zoom_join_link;
+              $heroicHelper.toastr('Berhasil mendaftar. Silakan gabung lewat tombol Gabung Zoom.', 'success', 'bottom');
+            } else {
+              $heroicHelper.toastr(response.data?.message || 'Gagal mendaftar Zoom.', 'danger', 'bottom');
+            }
+          })
+          .catch(() => {
+            $heroicHelper.toastr('Gagal mendaftar Zoom. Silakan coba lagi.', 'danger', 'bottom');
+          })
+          .finally(() => {
+            this.registeringZoom = false;
+          });
+      },
+
+      escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        }[char]));
       },
 
       claimCertificate() {

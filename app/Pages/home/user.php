@@ -23,6 +23,45 @@
         </div>
     </section>
 
+    <!-- ===== Live session terdekat ===== -->
+    <section class="rd-live-card" x-cloak x-show="data?.live_meeting">
+        <div class="rd-live-body">
+            <div class="rd-live-head">
+                <span class="rd-live-tag">
+                    <span class="rd-live-dot" x-show="data?.live_meeting?.status_date === 'ongoing'"></span>
+                    <i class="bi bi-camera-video"></i>
+                    <span x-text="data?.live_meeting?.status_date === 'ongoing' ? 'Sedang Berlangsung' : 'Live Session'"></span>
+                </span>
+                <span class="rd-badge rd-badge-outline" x-show="data?.live_meeting?.batch_name" x-text="data?.live_meeting?.batch_name"></span>
+            </div>
+            <h3 class="rd-live-title" x-text="data?.live_meeting?.title"></h3>
+            <p class="rd-live-meta">
+                <span x-show="data?.live_meeting?.mentor_name"><i class="bi bi-person-video3"></i><span x-text="data?.live_meeting?.mentor_name"></span></span>
+                <span><i class="bi bi-calendar"></i><span x-text="$heroicHelper.formatDate(data?.live_meeting?.meeting_date)"></span></span>
+                <span><i class="bi bi-clock"></i><span x-text="(data?.live_meeting?.meeting_time || '').substring(0, 5) + ' WIB'"></span></span>
+            </p>
+            <div class="rd-live-actions">
+                <a class="rd-btn rd-btn-primary" x-show="data?.live_meeting?.zoom_join_link"
+                   :href="data?.live_meeting?.zoom_join_link" target="_blank" rel="noopener">
+                    <i class="bi bi-box-arrow-up-right"></i> Gabung Zoom
+                </a>
+                <a class="rd-btn rd-btn-whatsapp" x-show="data?.live_meeting?.zoom_join_link && data?.live_meeting?.whatsapp_group"
+                   :href="data?.live_meeting?.whatsapp_group" target="_blank" rel="noopener">
+                    <i class="bi bi-whatsapp"></i> Gabung Grup WhatsApp
+                </a>
+                <button type="button" class="rd-btn rd-btn-primary" x-show="!data?.live_meeting?.zoom_join_link"
+                        :disabled="registeringZoom || !data?.live_meeting?.can_register"
+                        @click="registerZoom()">
+                    <span x-show="registeringZoom" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <i class="bi bi-camera-video" x-show="!registeringZoom"></i>
+                    <span x-text="data?.live_meeting?.can_register ? 'Daftar Zoom' : 'Zoom belum tersedia'"></span>
+                </button>
+            </div>
+        </div>
+        <img class="rd-live-thumb" x-show="data?.live_meeting?.thumbnail"
+             :src="data?.live_meeting?.thumbnail" :alt="data?.live_meeting?.title" loading="lazy">
+    </section>
+
     <!-- ===== Terakhir dipelajari ===== -->
     <a class="rd-resume" x-cloak x-show="data?.last_studied"
        :href="data?.last_studied?.url"
@@ -83,7 +122,7 @@
             <h3 class="rd-section-title mt-4">Kelas Terbaru</h3>
             <div class="rd-course-grid">
                 <template x-for="(kelas, i) in data.latest_classes" :key="'home-latest-' + kelas.id">
-                    <a class="rd-course" :class="[i === 0 ? 'rd-course-wide' : '', 'rd-course-' + ((i % 3) + 1)]"
+                    <a class="rd-course" :class="[i === 0 && !kelas.is_static ? 'rd-course-wide' : '', 'rd-course-' + ((i % 3) + 1)]"
                        :href="kelas.url || '#'"
                        :target="kelas.url && kelas.url.startsWith('http') ? '_blank' : null"
                        :rel="kelas.url && kelas.url.startsWith('http') ? 'noopener' : null"
