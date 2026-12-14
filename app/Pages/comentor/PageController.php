@@ -97,19 +97,35 @@ class PageController extends BaseController
             // walau users.source-nya bukan AIforMarketer.
             $mentorMeetingCodes = ['WEBINAR17DESEMBER']; // Webinar Desember 2026
 
-            $liveRegistrantIds = array_column(
-                $db->table('live_attendance')
-                    ->select('live_attendance.user_id')
-                    ->join('live_meetings', 'live_meetings.id = live_attendance.live_meeting_id')
-                    ->whereIn('live_meetings.meeting_code', $mentorMeetingCodes)
-                    ->where('live_attendance.deleted_at', null)
-                    ->get()
-                    ->getResultArray(),
-                'user_id'
-            );
+            $liveRegistrations = $db->table('live_attendance')
+                ->select('live_attendance.user_id, live_attendance.created_at AS registered_at, live_meetings.title, live_meetings.meeting_date, live_meetings.thumbnail')
+                ->join('live_meetings', 'live_meetings.id = live_attendance.live_meeting_id')
+                ->whereIn('live_meetings.meeting_code', $mentorMeetingCodes)
+                ->where('live_attendance.deleted_at', null)
+                ->orderBy('live_attendance.created_at', 'DESC')
+                ->get()
+                ->getResultArray();
+
+            $liveRegistrantIds = [];
+            $liveRegisteredAt  = [];
+            $liveMeetingLabels = [];
+            $liveMeetingThumbs = [];
+            foreach ($liveRegistrations as $registration) {
+                $userId                     = $registration['user_id'];
+                $liveRegistrantIds[$userId] = $userId;
+                $liveRegisteredAt[$userId]  ??= $registration['registered_at'];
+
+                $label = trim($registration['title'] . ' (' . date('d/m/Y', strtotime($registration['meeting_date'])) . ')');
+                $liveMeetingLabels[$userId][$label] = $label;
+
+                if (! isset($liveMeetingThumbs[$userId]) && ! empty($registration['thumbnail'])) {
+                    $liveMeetingThumbs[$userId] = $registration['thumbnail'];
+                }
+            }
+            $liveRegistrantIds = array_values($liveRegistrantIds);
 
             $membersQuery = $db->table('users')
-                ->select('users.id as user_id, users.name as fullname, users.email, users.phone as whatsapp, users.source, user_profiles.occupation, users.created_at as tanggal_daftar')
+                ->select('users.id as user_id, users.name as fullname, users.email, users.phone as whatsapp, users.avatar, users.source, user_profiles.occupation, users.created_at as tanggal_daftar')
                 ->join('user_profiles', 'user_profiles.user_id = users.id AND user_profiles.deleted_at IS NULL', 'left')
                 ->groupStart()
                     ->whereIn('users.source', ['AIforMarketer', 'RuangAIxBetterAndCo']);
@@ -154,9 +170,35 @@ class PageController extends BaseController
             'student' => 'Pelajar',
         ];
 
+        // Source utama peserta kerjasama RAI-CAREER (dipakai juga untuk filter Source di UI)
+        $raiCareerSources = ['AIforMarketer', 'RuangAIxBetterAndCo'];
+
         foreach ($members as $key => $member) {
             // Penanda peserta yang masuk lewat pendaftaran live webinar RAI-CAREER
-            $members[$key]['from_live'] = in_array((int) ($member['user_id'] ?? 0), $liveRegistrantIdSet, true);
+            $fromLive = in_array((int) ($member['user_id'] ?? 0), $liveRegistrantIdSet, true);
+            $source   = trim((string) ($member['source'] ?? ''));
+
+            $members[$key]['from_live'] = $fromLive;
+            // Peserta yang masuk lewat live tetap dikelompokkan sebagai AIforMarketer,
+            // tapi keterangannya "Daftar Live" (bukan source aslinya).
+            $members[$key]['source_group'] = in_array($source, $raiCareerSources, true)
+                ? $source
+                : ($fromLive ? 'AIforMarketer' : $source);
+            $members[$key]['source_label'] = $fromLive && ! in_array($source, $raiCareerSources, true)
+                ? 'Daftar Live'
+                : $source;
+
+            $members[$key]['tanggal_live']  = $liveRegisteredAt[$member['user_id']] ?? null;
+            $members[$key]['live_meetings'] = isset($liveMeetingLabels[$member['user_id']])
+                ? implode('; ', $liveMeetingLabels[$member['user_id']])
+                : null;
+            $members[$key]['live_thumb'] = $liveMeetingThumbs[$member['user_id']] ?? null;
+
+            // tanggal_daftar = tanggal daftar akun (users.created_at); pendaftar live
+            // tetap diurutkan pakai tanggal daftar live-nya.
+            $members[$key]['tanggal_sort'] = $fromLive && ! in_array($source, $raiCareerSources, true)
+                ? ($members[$key]['tanggal_live'] ?? $member['tanggal_daftar'])
+                : $member['tanggal_daftar'];
 
             // Fix untuk batch 1: graduated_at hanya valid jika ada live attendance sejak 2025-08-12
             // Cek program = RuangAI2025B1 ATAU prev_chapter = RuangAI2025B1 (yang daftar ulang)

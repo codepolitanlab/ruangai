@@ -4,6 +4,8 @@
 	x-data="$heroic({
     title: `<?= $page_title ?>`,
     url: `<?= $data_url ?? '/comentor/data/' ?>`,
+    // Daftar mentee berubah setiap ada pendaftar baru — jangan pakai cache SPA
+    clearCachePath: `<?= $data_url ?? '/comentor/data/' ?>`,
     meta: {
         expandDesc: false,
         graduate: false,
@@ -205,7 +207,6 @@
 			border: 1px solid var(--rd-border);
 			border-radius: var(--rd-radius-sm);
 			padding: 14px 14px 14px 20px;
-			overflow: hidden;
 		}
 		#comentor .mentee-flag {
 			position: absolute;
@@ -213,12 +214,30 @@
 			top: 0;
 			bottom: 0;
 			width: 4px;
+			border-radius: var(--rd-radius-sm) 0 0 var(--rd-radius-sm);
 		}
 		#comentor .mentee-flag.is-mapping {
 			background: var(--rd-primary);
 		}
 		#comentor .mentee-flag.is-register {
 			background: var(--rd-green);
+		}
+		#comentor .mentee-main {
+			display: flex;
+			gap: 12px;
+			align-items: flex-start;
+		}
+		#comentor .mentee-avatar {
+			width: 52px;
+			height: 52px;
+			flex-shrink: 0;
+			border-radius: 50%;
+			object-fit: cover;
+			border: 2px solid rgba(255, 255, 255, 0.24);
+			background: var(--rd-surface);
+		}
+		#comentor .mentee-info {
+			min-width: 0;
 		}
 		#comentor .mentee-name {
 			color: var(--rd-text);
@@ -275,6 +294,56 @@
 			color: var(--rd-text);
 			font-size: 0.85rem;
 			font-weight: 600;
+		}
+		#comentor .mentee-dates strong.is-warning {
+			color: #FFC107;
+		}
+		#comentor .mentee-dates strong.is-success {
+			color: var(--rd-green);
+		}
+		#comentor .mentee-dates strong.has-tooltip {
+			cursor: help;
+		}
+		/* Popover instan saat hover: thumbnail + judul live */
+		#comentor .mentee-tip {
+			position: relative;
+			display: inline-flex;
+		}
+		#comentor .mentee-tip strong {
+			text-transform: none;
+			letter-spacing: normal;
+		}
+		#comentor .mentee-tip-pop {
+			position: absolute;
+			bottom: calc(100% + 8px);
+			left: 0;
+			z-index: 20;
+			width: 220px;
+			padding: 8px;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			border-radius: 10px;
+			border: 1px solid var(--rd-border);
+			background: #0B1626;
+			box-shadow: var(--rd-shadow);
+			pointer-events: none;
+		}
+		#comentor .mentee-tip-pop img {
+			display: block;
+			width: 100%;
+			max-height: 120px;
+			object-fit: cover;
+			border-radius: 6px;
+		}
+		#comentor .mentee-tip-pop span {
+			display: block;
+			color: var(--rd-text);
+			font-size: 0.75rem;
+			font-weight: 500;
+			line-height: 1.45;
+			text-transform: none;
+			letter-spacing: normal;
 		}
 		#comentor .mentee-metrics {
 			display: flex;
@@ -433,7 +502,11 @@
 								<div class="mentee-card">
 									<span class="mentee-flag" :class="member.from == 'mapping' ? 'is-mapping' : 'is-register'"></span>
 
-									<div>
+									<div class="mentee-main">
+										<img class="mentee-avatar"
+											:src="member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.fullname)}&background=1A2840&color=FFF`"
+											:alt="member.fullname" loading="lazy">
+										<div class="mentee-info">
 										<h3 class="mentee-name" x-text="member.fullname"></h3>
 										<div class="mentee-contact">
 											<span x-text="member.email"></span>
@@ -441,16 +514,35 @@
 										</div>
 										<div class="d-flex align-items-center flex-wrap gap-2">
 											<div class="mentee-job" x-show="member.occupation || !data?.is_mentor" x-text="member.occupation || '-'"></div>
-											<span class="mentee-source" x-show="member.source" x-text="'Source: ' + member.source"></span>
-											<span class="mentee-source is-live" x-show="member.from_live"><i class="bi bi-broadcast"></i> Peserta Live</span>
+											<span class="mentee-source" x-show="member.source_label && member.source_label !== 'Daftar Live'" x-text="'Source: ' + member.source_label"></span>
+										</div>
 										</div>
 									</div>
 
 									<div class="mentee-foot">
 										<div class="mentee-dates">
 											<div>
-												<span>Bergabung</span>
+												<span x-text="data?.is_mentor ? 'Daftar Akun' : 'Bergabung'"></span>
 												<strong class="text-nowrap" x-text="member.tanggal_daftar ? new Date(member.tanggal_daftar).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'}) : '-'"></strong>
+											</div>
+											<div x-show="data?.is_mentor">
+												<span>Daftar Live</span>
+												<span class="mentee-tip"
+													x-data="{ open: false }"
+													@mouseenter="open = true" @mouseleave="open = false"
+													@focusin="open = true" @focusout="open = false">
+													<strong :class="member.tanggal_live ? 'is-success has-tooltip' : 'is-warning'"
+														tabindex="0"
+														x-text="member.tanggal_live
+															? new Date(member.tanggal_live).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'})
+															: 'Peserta belum daftar live'"></strong>
+													<div class="mentee-tip-pop" x-cloak x-show="open && member.live_meetings">
+														<template x-if="member.live_thumb">
+															<img :src="member.live_thumb" :alt="member.live_meetings" loading="lazy">
+														</template>
+														<span x-text="member.live_meetings"></span>
+													</div>
+												</span>
 											</div>
 											<div x-show="!data?.is_mentor">
 												<span>Lulus</span>

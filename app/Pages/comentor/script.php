@@ -12,7 +12,7 @@
 
       get sourceOptions() {
         const members = this.data?.members ?? [];
-        return [...new Set(members.map(m => (m.source || "").trim()).filter(Boolean))];
+        return [...new Set(members.map(m => (m.source_group || "").trim()).filter(Boolean))];
       },
 
       init() {
@@ -47,9 +47,9 @@
           members = members.filter(m => m.from !== "mapping");
         }
 
-        // Filter by source
+        // Filter by source (peserta "Daftar Live" ikut di grup AIforMarketer)
         if (this.sourceFilter !== "all") {
-          members = members.filter(m => (m.source || "") === this.sourceFilter);
+          members = members.filter(m => (m.source_group || "") === this.sourceFilter);
         }
         
         // Then filter by keyword
@@ -63,23 +63,16 @@
         }
         
         // Sort the results
-        this.filteredMembers = members.sort((a, b) => {
-          if (this.sortOrder === "asc") {
-            return new Date(a.tanggal_daftar) - new Date(b.tanggal_daftar);
-          } else {
-            return new Date(b.tanggal_daftar) - new Date(a.tanggal_daftar);
-          }
-        });
+        this.filteredMembers = members.sort((a, b) => this.compareMembers(a, b));
       },
 
       sortMembers() {
-        this.filteredMembers.sort((a, b) => {
-          if (this.sortOrder === "asc") {
-            return new Date(a.tanggal_daftar) - new Date(b.tanggal_daftar);
-          } else {
-            return new Date(b.tanggal_daftar) - new Date(a.tanggal_daftar);
-          }
-        });
+        this.filteredMembers.sort((a, b) => this.compareMembers(a, b));
+      },
+
+      compareMembers(a, b) {
+        const timeDiff = new Date(a.tanggal_sort || a.tanggal_daftar) - new Date(b.tanggal_sort || b.tanggal_daftar);
+        return this.sortOrder === "asc" ? timeDiff : -timeDiff;
       },
 
       copyToClipboard(text) {
@@ -97,7 +90,7 @@
 
         try {
           // Buat header CSV
-          const headers = ["Nama", "Email", "Whatsapp", "Profesi", "Source", "Peserta Dari", "Tanggal Bergabung", "Tanggal Lulus", "Status", "Progres", "Live Session"];
+          const headers = ["Nama", "Email", "Whatsapp", "Profesi", "Source", "Peserta Dari", "Tanggal Daftar Live", "Tanggal Daftar Akun", "Tanggal Lulus", "Status", "Progres", "Live Session"];
 
           // Mapping data ke baris CSV
           const rows = this.filteredMembers.map(member => {
@@ -121,13 +114,18 @@
             let pesertaDari = member.from === 'mapping' ? 'Mapping' : 'Register';
             if (member.from_live) pesertaDari = 'Daftar Live';
 
+            const tanggalLive = member.tanggal_live
+              ? new Date(member.tanggal_live).toLocaleDateString('id-ID', {day: '2-digit', month: 'short', year: 'numeric'})
+              : 'Belum daftar live';
+
             return [
               member.fullname,
               member.email,
               member.whatsapp || '',
               member.occupation || member.jobs,
-              member.source || '',
+              member.source_label || member.source || '',
               pesertaDari,
+              tanggalLive,
               tanggalBergabung,
               tanggalLulus,
               status,
